@@ -6,4 +6,13 @@
     <string name="capture_record_description">Capture a live class with the microphone</string>
     <string name="capture_import_title">Import an audio file</string>
     <string name="capture_import_description">Use a recording you already have</string>
+    <string name="capture_open_sessions">All sessions</string>
+    <string name="capture_open_settings">Settings</string>
+    <string name="capture_processing_record">Processing your recording</string>
+    <string name="capture_processing_import">Processing your audio file</string>
+    <string name="capture_step_transcribing">Transcribing audio…</string>
+    <string name="capture_step_writing_notes">Writing notes…</string>
+    <string name="capture_step_saving">Saving the session…</string>
+    <string name="capture_failed">Something went wrong while processing. Try again.</string>
+    <string name="capture_demo_note">Preview build: recording and import are simulated and create sample notes.</string>
 </resources>

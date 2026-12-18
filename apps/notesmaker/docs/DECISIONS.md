@@ -2,7 +2,7 @@
 
 This is NotesMaker's living decision log, following the repository conventions in [AGENTS.md](../../../AGENTS.md). Each record has a stable ID, date, status, context, decision, alternatives with tradeoffs, consequences, and implementation status. When a decision changes, add a new record that supersedes the old one and link both, rather than editing away the original reasoning.
 
-ADR-01 to ADR-09 were made while writing the [product requirements](PRODUCT_REQUIREMENTS.md) and set product direction and constraints. ADR-10 to ADR-18 were made while writing the [high-level design](HIGH_LEVEL_DESIGN.md) and set structure, dependency injection, processing, recording, persistence and navigation. ADR-19 set the benchmark device tiers. ADR-20 to ADR-30 were made while writing the [low-level design](LOW_LEVEL_DESIGN.md) and [internal API design](API_DESIGN.md) and set error handling, engine and pipeline contracts, the schema, the native build, the download client, recording logic, prompts, voice activity detection, screen boundaries and test doubles. ADR-31 to ADR-35 were made while building the project skeleton (LLD Section 12, step 1, with the persistence part of step 4 and the native build of step 3).
+ADR-01 to ADR-09 were made while writing the [product requirements](PRODUCT_REQUIREMENTS.md) and set product direction and constraints. ADR-10 to ADR-18 were made while writing the [high-level design](HIGH_LEVEL_DESIGN.md) and set structure, dependency injection, processing, recording, persistence and navigation. ADR-19 set the benchmark device tiers. ADR-20 to ADR-30 were made while writing the [low-level design](LOW_LEVEL_DESIGN.md) and [internal API design](API_DESIGN.md) and set error handling, engine and pipeline contracts, the schema, the native build, the download client, recording logic, prompts, voice activity detection, screen boundaries and test doubles. ADR-31 to ADR-35 were made while building the project skeleton (LLD Section 12, step 1, with the persistence part of step 4 and the native build of step 3). ADR-36 was made for the UI demo build, which brings the screens of step 7 forward ahead of steps 5 and 6.
 
 Statuses: **Proposed** (awaiting maintainer review), **Accepted**, **Superseded by ADR-nn**. Facts about third-party libraries were checked against their documentation on 2026-11-18. Performance figures marked "to verify" will be measured in the transcription spike (ADR-02 follow-up) before the HLD fixes them.
 
@@ -43,6 +43,7 @@ Statuses: **Proposed** (awaiting maintainer review), **Accepted**, **Superseded 
 | [ADR-33](#adr-33--clearing-a-transcript-keeps-its-revision) | Clearing a transcript keeps its revision | Old notes can never look current | A cleared transcript has a header row |
 | [ADR-34](#adr-34--ci-runs-jvm-tests-lint-and-the-apk-on-every-push-and-device-tests-on-api-26-and-35) | CI: JVM tests, lint, APK on every push; device tests on API 26 and 35 | Room, native and UI tests run on every change | About 20 minutes of emulator time per push |
 | [ADR-35](#adr-35--test-stack-junit-4-kotlin-test-coroutines-test-and-turbine-device-only-tests-run-instrumented) | JUnit 4, kotlin-test, coroutines-test, Turbine; Android behaviour tested on devices, no Robolectric | One test stack that runs on JVM and device | Slower feedback for Android-bound code |
+| [ADR-36](#adr-36--build-the-screens-first-against-seeded-demo-data-and-a-simulated-capture) | Screens first, on seeded demo sessions and a simulated capture behind a temporary port | Something to run on a device before the pipeline exists; real screens, real database | Demo code to delete later; sort order not persisted yet |
 
 ---
 
@@ -546,7 +547,7 @@ A generic chunking strategy may not use each model's strengths fully (for exampl
 
 - **Date:** 2026-11-18
 - **Status:** Proposed
-- **Implementation:** Not started. Builds on ADR-09. [HLD](HIGH_LEVEL_DESIGN.md) Section 7.2.
+- **Implementation:** In progress (2026-12-18). Navigation 3 1.2.2 with one back stack, per-entry saved state and ViewModel stores, and the four routes; the adaptive list-detail layout is not started (ADR-36). Builds on ADR-09. [HLD](HIGH_LEVEL_DESIGN.md) Section 7.2.
 
 ### Context
 
@@ -573,7 +574,7 @@ Navigation 3 is newer, so fewer examples and answers exist. The exact library ve
 
 - **Date:** 2026-11-18
 - **Status:** Proposed
-- **Implementation:** Not started. [HLD](HIGH_LEVEL_DESIGN.md) Section 7.3.
+- **Implementation:** Done (2026-12-18). `TitleCollator` and `ObserveSessions` in `:core:domain`, with JVM tests in English, French and Turkish; the list is an unpaged `LazyColumn` keyed by session ID. [HLD](HIGH_LEVEL_DESIGN.md) Section 7.3.
 
 ### Context
 
@@ -912,7 +913,7 @@ The energy detector can misclassify quiet speech in a noisy room as silence. Its
 
 - **Date:** 2026-11-19
 - **Status:** Proposed
-- **Implementation:** Not started. [API design](API_DESIGN.md) Sections 8 and 9.
+- **Implementation:** In progress (2026-12-18). Every feature module exposes only an entry builder and a navigator interface, and `AppNavigator` in `:app` implements them. Reads go through `ObserveSessions` and `ObserveSessionDetails`. The one write so far, the demo capture, goes through the temporary `CaptureProcessor` port rather than a use case (ADR-36). [API design](API_DESIGN.md) Sections 8 and 9.
 
 ### Context
 
@@ -1115,6 +1116,44 @@ The contract suites (ADR-30, ADR-31) must run both on the JVM and on a device, f
 ### Tradeoffs accepted
 
 Device tests are slower than JVM tests, so most logic is kept in pure Kotlin (the reason for ADR-10 and ADR-26) and the device tests stay few and focused.
+
+---
+
+## ADR-36 — Build the screens first against seeded demo data and a simulated capture
+
+- **Date:** 2026-12-18
+- **Status:** Accepted (the maintainer chose "UI mock first, then real import" on 2026-12-18)
+- **Implementation:** Done (2026-12-18). Removal is planned with LLD Section 12, steps 5 and 6.
+
+### Context
+
+The maintainer wants to see the app on a phone before transcription, import and recording exist. The LLD build order puts the screens (step 7) after import and processing (step 5) and recording (step 6), so the app would show only the Capture screen for several more milestones. The screens can be built now, because they read only the domain model and the repository ports, and Room already stores sessions and notes.
+
+### Decision
+
+1. Build the Sessions list (with all four sort orders), Session details (title, date, duration, origin, summary, sections, highlights), a placeholder Settings screen and Navigation 3 now, against the real Room database.
+2. **Seed demo data.** On a debug build with an empty database, `DemoSeeder` writes four sample sessions with notes. It goes through the same repository calls and status transitions (Waiting, Processing, Ready) the worker will use, so the screens see realistic rows. It never runs on a release build or when any session exists.
+3. **Simulate capture behind a port.** Capture's Record and Import buttons call a new, temporary `CaptureProcessor` port in `:core:domain`. `:app` binds it to `DemoCaptureProcessor`, which shows about two seconds of progress, writes the next sample session, and returns its ID so the Capture screen opens its details. The Capture screen and ViewModel depend only on the port.
+4. Everything demo-only lives in `dev.notesmaker.app.demo`, is marked "DEMO ONLY (ADR-36)", writes notes attributed to `demo.sample`, and the Capture screen says that recording and import are simulated.
+5. The sort order is held by the Sessions ViewModel in memory. `SetSortOrder` and its DataStore persistence (FR-52) come with DataStore.
+
+### Alternatives considered
+
+| Alternative | Assessment |
+| --- | --- |
+| Follow the LLD order: import and processing first | Correct order for the product, but nothing new to see on a device for several milestones, which is the opposite of what the maintainer asked for. |
+| Static mock screens with hard-coded lists, no database | Faster, but the screens would be rewritten when real data arrives, and sorting, Flow updates and navigation would go untested. |
+| Fake repositories bound in a debug build instead of seeding Room | Keeps sample data out of the database, but the screens would not exercise Room's queries, and two sets of bindings would have to be kept in step. |
+| Call the demo writer straight from the Capture ViewModel | No new port, but the feature module would depend on `:app` code, which HLD rule 2 forbids, and replacing it would mean editing the screen. |
+| Name the seam after the final use cases (`ImportAudio`, `StartRecording`) now | Their real signatures take a content URI, a language and permissions, which a simulation cannot honestly provide. A small, clearly temporary port is easier to remove. |
+
+### Tradeoffs accepted
+
+- Demo code (about four small classes) is written to be deleted. Removing it means deleting `dev.notesmaker.app.demo`, the `CaptureProcessor` port and its binding, and pointing the Capture ViewModel at `ImportAudio` and `StartRecording`.
+- The Capture write goes through a port rather than a use case, an exception to ADR-29 that ends with the port.
+- Seeded sessions have no audio file, so the voice-note player is a disabled placeholder until Media3 playback lands.
+- The chosen sort order is lost when the process dies.
+- Navigation 3 1.2.2 needs Compose 1.10, which is newer than the Compose BOM, so Gradle resolves the Compose libraries to 1.10 for every module. `lifecycle` moved to 2.10.0 for `lifecycle-viewmodel-navigation3`; 2.11 would need compile SDK 37 and AGP 9.1. `hilt-lifecycle-viewmodel-compose` stays on 1.3.0, because 1.4.0 needs Hilt 2.59.
 
 ---
 

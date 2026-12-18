@@ -2,4 +2,4 @@ plugins {
     alias(libs.plugins.notesmaker.android.feature)
 }
 
-// Screens land with LLD Section 12 step 7. The convention plugin adds the only allowed project dependencies.
+// Sessions list with sorting (FR-50 to FR-54). The convention plugin adds the only allowed project dependencies.

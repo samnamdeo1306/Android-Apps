@@ -5,10 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
+import dev.notesmaker.app.navigation.NotesMakerNavDisplay
 import dev.notesmaker.core.designsystem.theme.NotesMakerTheme
-import dev.notesmaker.feature.capture.CaptureRoute
 
-/** The single activity (ADR-09). Navigation 3 and the other screens arrive with LLD Section 12 step 7. */
+/** The single activity (ADR-09). Every screen is a Navigation 3 entry inside it (ADR-17). */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             NotesMakerTheme {
-                CaptureRoute()
+                NotesMakerNavDisplay()
             }
         }
     }

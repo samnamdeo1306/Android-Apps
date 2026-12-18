@@ -6,5 +6,6 @@ plugins {
 // Theme and shared composables. Depends on Compose only (HLD Section 4.1).
 dependencies {
     api(libs.compose.material3)
-    implementation(libs.compose.material.icons)
+    // api: feature screens use the core icon set (back, list, settings) through the design system.
+    api(libs.compose.material.icons)
 }
