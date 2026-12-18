@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sessions_title">Sessions</string>
+    <string name="sessions_back">Back</string>
+    <string name="sessions_sort">Sort sessions</string>
+    <string name="sessions_sort_selected">Selected</string>
+    <string name="sessions_sorted_by">Sorted by %1$s</string>
+    <string name="sessions_sort_newest">Date, newest first</string>
+    <string name="sessions_sort_oldest">Date, oldest first</string>
+    <string name="sessions_sort_title_az">Title, A to Z</string>
+    <string name="sessions_sort_title_za">Title, Z to A</string>
+    <string name="sessions_empty_title">No sessions yet</string>
+    <string name="sessions_empty_body">Record a class or import an audio file, and its notes will appear here.</string>
+    <string name="sessions_empty_action">New session</string>
+    <string name="sessions_status_recording">Recording</string>
+    <string name="sessions_status_waiting">Waiting</string>
+    <string name="sessions_status_processing">Processing</string>
+    <string name="sessions_status_ready">Ready</string>
+    <string name="sessions_status_failed">Failed</string>
+    <string name="sessions_status_cancelled">Cancelled</string>
+</resources>

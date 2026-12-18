@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_title">Session</string>
+    <string name="session_back">Back</string>
+    <string name="session_not_found">This session no longer exists.</string>
+    <string name="session_origin_recorded">Recorded in class</string>
+    <string name="session_origin_imported">Imported from %1$s</string>
+    <string name="session_origin_imported_unnamed">Imported audio file</string>
+    <string name="session_play">Play voice note</string>
+    <string name="session_play_unavailable">Playback is coming in a later milestone.</string>
+    <string name="session_notes_pending">Notes will appear here when processing finishes.</string>
+    <string name="session_notes_failed">Processing did not finish, so there are no notes yet.</string>
+    <string name="session_summary">Summary</string>
+    <string name="session_sections">Sections</string>
+    <string name="session_section_range">%1$s – %2$s</string>
+    <string name="session_highlights">Highlights</string>
+    <string name="session_notes_by">Notes by %1$s</string>
+    <string name="session_highlight_key_point">Key point</string>
+    <string name="session_highlight_definition">Definition</string>
+    <string name="session_highlight_formula">Formula</string>
+    <string name="session_highlight_date">Date</string>
+    <string name="session_highlight_instruction">To do</string>
+</resources>

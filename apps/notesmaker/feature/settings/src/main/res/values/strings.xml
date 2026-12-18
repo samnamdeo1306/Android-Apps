@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_placeholder_title">Coming soon</string>
+    <string name="settings_placeholder_body">Transcription engines, speech models, language and recording quality will be set here.</string>
+</resources>
