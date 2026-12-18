@@ -6,31 +6,45 @@ NotesMaker helps teachers and instructors turn a class into study notes. Record 
 
 ## Status
 
-Milestone 1 of the low-level design build order is in place: the Gradle multi-module skeleton, the whisper.cpp native build, the Room database, Hilt wiring, CI, and the test infrastructure every later milestone builds on. The app opens to an empty Capture screen; recording, import and processing come next.
+Milestone 1 of the low-level design build order is in place: the Gradle multi-module skeleton, the whisper.cpp native build, the Room database, Hilt wiring, CI, and the test infrastructure every later milestone builds on.
+
+**UI demo (ADR-36).** The screens are built ahead of the pipeline, so the app can be tried on a phone now:
+
+- **Capture** is the start screen. Record and Import are **simulated**: about two seconds of progress, then a new sample session opens.
+- **Sessions** lists every session, sortable by date (newest or oldest first) or title (A to Z or Z to A).
+- **Session details** shows title, date, duration, origin, summary, sections and highlights. Voice-note playback is a disabled placeholder.
+- **Settings** is a placeholder.
+
+A debug build seeds four sample sessions into an empty database on first launch. All demo code is in `app/src/main/kotlin/dev/notesmaker/app/demo` and is removed when real import, recording and processing land (LLD Section 12, steps 5 and 6).
 
 | Document | Status |
 | --- | --- |
 | [Product requirements](docs/PRODUCT_REQUIREMENTS.md) | Draft v0.2 |
-| [Decision log](docs/DECISIONS.md) | ADR-01 to ADR-35 (ADR-19 accepted, others proposed) |
+| [Decision log](docs/DECISIONS.md) | ADR-01 to ADR-36 (ADR-19 and ADR-36 accepted, others proposed) |
 | [High-level design](docs/HIGH_LEVEL_DESIGN.md) | Draft v0.3 |
 | [Low-level design](docs/LOW_LEVEL_DESIGN.md) | Draft v0.1 |
 | [Internal API design](docs/API_DESIGN.md) | Draft v0.1 |
 | [whisper.cpp module](engine/whisper/README.md) | Build, tests and upgrade procedure |
 
-Stack: Kotlin 2.2, Jetpack Compose with Material 3, whisper.cpp 1.9.5 through the NDK, Room, Hilt, coroutines and Flow. DataStore, WorkManager, Navigation 3 and Media3 arrive with the milestones that need them.
+Stack: Kotlin 2.2, Jetpack Compose with Material 3, Navigation 3, whisper.cpp 1.9.5 through the NDK, Room, Hilt, coroutines and Flow. DataStore, WorkManager and Media3 arrive with the milestones that need them.
 
 ## Modules
 
 | Module | Kind | Holds | Tests |
 | --- | --- | --- | --- |
-| `:app` | Application | Hilt application, activity, engine set bindings | Instrumented: Hilt graph, launch |
-| `:core:domain` | JVM | Model, ports, plug-in APIs, `Outcome` and failures; fakes and contract suites in `testFixtures` | JVM: models, codecs, registry, fakes against the contracts |
+| `:app` | Application | Hilt application, activity, Navigation 3 route keys and back stack, engine set bindings, demo data (ADR-36) | JVM: navigator, demo data; instrumented: Hilt graph, launch, navigation |
+| `:core:domain` | JVM | Model, ports, plug-in APIs, `Outcome` and failures, `TitleCollator`, `Observe*` use cases; fakes and contract suites in `testFixtures` | JVM: models, codecs, registry, sorting, use cases, fakes against the contracts |
 | `:core:data` | Android | Room schema v1, DAOs, repositories, DI modules | JVM: mappers; instrumented: repository contracts, schema, cascades, indexes |
 | `:core:designsystem` | Android, Compose | Theme and shared components | Instrumented: Compose UI |
-| `:core:ui` | Android | `UiText` and failure messages | JVM |
-| `:feature:capture` | Android, Compose | Capture screen | Instrumented: Compose UI |
+| `:core:ui` | Android | `UiText`, failure messages, date and duration formats | JVM |
+| `:feature:capture` | Android, Compose | Capture screen and ViewModel | JVM: ViewModel; instrumented: Compose UI |
+| `:feature:sessions` | Android, Compose | Sessions list with sorting | JVM: ViewModel; instrumented: Compose UI |
+| `:feature:session` | Android, Compose | Session details | JVM: ViewModel; instrumented: Compose UI |
+| `:feature:settings` | Android, Compose | Placeholder Settings screen | |
 | `:engine:whisper` | Android, NDK | whisper.cpp build and JNI bridge | JVM: segment mapping; instrumented: native load |
-| `:core:media`, `:core:processing`, `:feature:sessions`, `:feature:session`, `:feature:settings`, `:engine:notes-basic`, `:engine:notes-gemini-nano` | | Empty until their milestone | |
+| `:core:media`, `:core:processing`, `:engine:notes-basic`, `:engine:notes-gemini-nano` | | Empty until their milestone | |
+
+Each feature module's public surface is one Navigation 3 entry builder and one navigator interface (ADR-29). Route keys and the back stack live in `:app`.
 
 Module dependency rules from the HLD are enforced by `./gradlew checkModuleGraph`. Shared build configuration is in the `build-logic` convention plugins.
 
