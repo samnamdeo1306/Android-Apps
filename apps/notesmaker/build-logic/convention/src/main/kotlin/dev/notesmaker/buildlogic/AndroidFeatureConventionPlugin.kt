@@ -22,6 +22,9 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", project(":core:designsystem"))
             add("implementation", libs.library("lifecycle-runtime-compose"))
             add("implementation", libs.library("lifecycle-viewmodel-compose"))
+            // A feature's public surface is a Navigation 3 entry builder (ADR-29); its ViewModels come from hiltViewModel().
+            add("implementation", libs.library("navigation3-runtime"))
+            add("implementation", libs.library("hilt-lifecycle-viewmodel-compose"))
             add("testImplementation", testFixtures(project(":core:domain")))
         }
     }

@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.notesmaker.android.application)
     alias(libs.plugins.notesmaker.android.compose)
     alias(libs.plugins.notesmaker.android.hilt)
+    // Route keys are @Serializable so the back stack survives process death (API design Section 9).
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -49,6 +51,11 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.serialization.core)
+    implementation(libs.coroutines.android)
 
     testImplementation(testFixtures(project(":core:domain")))
     androidTestImplementation(testFixtures(project(":core:domain")))
